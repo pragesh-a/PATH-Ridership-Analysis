@@ -1,6 +1,5 @@
 import pandas as pd
 import pdfplumber
-from datetime import datetime
 
 def extract_month(page):
     lines=page.extract_text().splitlines()
@@ -37,7 +36,7 @@ def extract_month(page):
     df=df.rename_axis('Stations').reset_index()
 
     # extracting months, year, and days denominators
-    report_month = datetime.strptime(lines[1], "%B %Y").date()
+    report_month = pd.to_datetime(lines[1],format="%B %Y")
     Weekday, Sat, Sun, Holiday=map(int, lines[4].rsplit(maxsplit=4)[1:])
 
     df.insert(0,'report_month',report_month)
@@ -65,10 +64,9 @@ def extract_month(page):
     })
     return df, calendar_df, stations
 
-def main():
+def extract_year(loc):
     ridership=[]
     calendar=[]
-    loc='/Users/pragesh/Documents/PATH_ANALYSIS/data/2026-PATH-Monthly-Ridership-Report.pdf'
     with pdfplumber.open(loc) as pdf:
         for page in pdf.pages[:-1]:
             df,calendar_df,stations= extract_month(page)
@@ -76,10 +74,8 @@ def main():
             calendar.append(calendar_df)
     ridership_df=pd.concat(ridership,ignore_index=True)
     calendar_df=pd.concat(calendar,ignore_index=True)
-    print(ridership_df)
-    print(calendar_df)
-    print(stations)
     
-if __name__== "__main__":
-    main()
+    return ridership_df, calendar_df, stations
+
+    
         
