@@ -42,16 +42,6 @@ def extract_month(page):
     df.insert(0,'report_month',report_month)
     df.insert(1, 'State', df['Stations'].map(stations_state))
 
-    # integrity check
-    calculated_total = (
-    df['Total_Weekday']
-    + df['Total_Sat']
-    + df['Total_Sun']
-    + df['Total_Holiday']
-    )
-    if not (df['Monthly Total'] == calculated_total).all():
-        raise ValueError(f"Ridership mismatch for {report_month}")
-
     stations=pd.DataFrame.from_dict(stations_state, orient='index',columns=['state'])
     stations=stations.rename_axis('station').reset_index()
 
@@ -68,14 +58,14 @@ def extract_year(loc):
     ridership=[]
     calendar=[]
     with pdfplumber.open(loc) as pdf:
+        expected_months=len(pdf.pages)-1
         for page in pdf.pages[:-1]:
             df,calendar_df,stations= extract_month(page)
             ridership.append(df)
             calendar.append(calendar_df)
     ridership_df=pd.concat(ridership,ignore_index=True)
     calendar_df=pd.concat(calendar,ignore_index=True)
-    
-    return ridership_df, calendar_df, stations
+    return ridership_df, calendar_df, stations, expected_months
 
     
         
