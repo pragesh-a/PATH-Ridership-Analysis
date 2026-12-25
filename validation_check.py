@@ -114,3 +114,8 @@ def validate_raw_averages(ridership_df,calendar_df):
         zero_days=combined_data.loc[zeros]
         if((zero_days[total]!=0) | (zero_days[avg]!=0)).any():
             raise ValueError(f'Value found in raw pdf even when there were 0 {days}.')
+        
+        
+        
+def validate_ytd_records(ridership_df,ytd_df):
+    pass

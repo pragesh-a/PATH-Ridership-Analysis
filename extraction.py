@@ -1,7 +1,7 @@
 import pandas as pd
 import pdfplumber
 
-def extract_month(page):
+def extract_month(page,ytd=False):
     lines=page.extract_text().splitlines()
     records=[]
     stations_state={}
@@ -35,10 +35,16 @@ def extract_month(page):
     df=pd.DataFrame.from_dict(matched_records,orient='index', columns=['Monthly Total','Avg_Weekday','Avg_Sat','Avg_Sun','Avg_Holiday','Avg_daily','Total_Weekday','Total_Sat','Total_Sun','Total_Holiday'])
     df=df.rename_axis('Stations').reset_index()
 
+    # exiting for yearly records
+    if ytd:
+        ytd=df[['Stations','Monthly Total']].rename(columns={'Monthly Total':'ytd_total'})
+        return ytd
+
     # extracting months, year, and days denominators
     report_month = pd.to_datetime(lines[1],format="%B %Y")
     Weekday, Sat, Sun, Holiday=map(int, lines[4].rsplit(maxsplit=4)[1:])
 
+    # granularity to stations per month
     df.insert(0,'report_month',report_month)
     df.insert(1, 'State', df['Stations'].map(stations_state))
 
@@ -63,9 +69,12 @@ def extract_year(loc):
             df,calendar_df,stations= extract_month(page)
             ridership.append(df)
             calendar.append(calendar_df)
+            
+        ytd_df=extract_month(pdf.pages[-1],ytd=True)
+        
     ridership_df=pd.concat(ridership,ignore_index=True)
     calendar_df=pd.concat(calendar,ignore_index=True)
-    return ridership_df, calendar_df, stations, expected_months
+    return ridership_df, calendar_df, stations, expected_months, ytd_df
 
     
         
