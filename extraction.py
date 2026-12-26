@@ -42,7 +42,14 @@ def extract_month(page,ytd=False):
 
     # extracting months, year, and days denominators
     report_month = pd.to_datetime(lines[1],format="%B %Y")
-    Weekday, Sat, Sun, Holiday=map(int, lines[4].rsplit(maxsplit=4)[1:])
+    for k,lin in enumerate(lines):
+        if lin.startswith('Totals'):
+            splt=lin.split()[1:]
+            if  (len(splt)!=4) or not all(x.isdigit() for x in splt):
+                splt=lines[k+1].split()
+
+            Weekday, Sat, Sun, Holiday=map(int, splt)
+            break
 
     # granularity to stations per month
     df.insert(0,'report_month',report_month)
