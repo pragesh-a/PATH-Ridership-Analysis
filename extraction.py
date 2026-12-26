@@ -1,6 +1,10 @@
 import pandas as pd
 import pdfplumber
 
+Conflicted_Station_Names={
+    'Pavonia/ Newport': 'Newport'
+}
+
 def extract_month(page,ytd=False):
     lines=page.extract_text().splitlines()
     records=[]
@@ -17,9 +21,10 @@ def extract_month(page,ytd=False):
         if (len(row)==6) and ('TOTAL' not in row[0]): # filtering station numbers
             try:
                 numbers=[int(i.replace(',','')) for i in row[1:]] # str to int
-                record=[row[0]]+numbers
+                station=Conflicted_Station_Names.get(row[0],row[0])
+                record=[station]+numbers
                 records.append(record)
-                stations_state[row[0]]=current_state  # stores NY or NJ based on the iteration
+                stations_state[station]=current_state  # stores NY or NJ based on the iteration
             except ValueError:
                 continue
 
