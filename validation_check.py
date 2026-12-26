@@ -118,4 +118,12 @@ def validate_raw_averages(ridership_df,calendar_df):
         
         
 def validate_ytd_records(ridership_df,ytd_df):
-    pass
+    monthly_total=ridership_df.groupby('Stations',as_index=False)['Monthly Total'].sum()
+    check_total=monthly_total.merge(ytd_df,how='outer',left_on='Stations',right_on='Stations',validate='one_to_one',indicator=True)
+    total_rec=(check_total['Monthly Total']!=check_total['ytd_total'])
+    if total_rec.any():
+        raise ValueError(f'{total_rec.sum()} records of overall monthly sum do not match with ytd totals.')
+    
+    no_match= (check_total['_merge']!='both')
+    if no_match.any():
+        raise ValueError(f'{no_match.sum()} stations did not match with the ytd station numbers.')
