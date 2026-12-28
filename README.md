@@ -1,6 +1,6 @@
 # PATH Ridership Analytics
 
-An end-to-end transportation analytics project examining historical ridership patterns across the Port Authority Trans-Hudson (PATH) rail network using Python, pandas and MySQL.
+An end-to-end transportation analytics project examining historical ridership patterns across the PATH rail network using Python, pandas and MySQL.
 
 
 ## Findings
@@ -33,8 +33,13 @@ PATH_ANALYSIS/
 │   ├── validation_check.py
 │   └── database.py
 │
-├── .env
+├── sql/
+│   ├── schema.sql
+│   └── analysis.sql (planned)
+│
+├── .env (local)                     
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
@@ -43,12 +48,13 @@ PATH_ANALYSIS/
 
 ```mermaid
 flowchart LR
-    A["PANYNJ Reports (2019–2026)"] --> B["Data Extraction & Cleaning"]
-    B -->|Three DataFrames| C["Data Validation"]
-    C --> D["Historical Data Consolidation"]
+    A["PANYNJ Reports (2019–2026) Raw PDFs"] --> B["Data Extraction & Cleaning"]
+    B -->|DataFrames| C["Data Validation"]
+    C --> D["Historical Records Consolidation"]
     D -->|Export| E["Processed CSVs"]
     D -->|SQLAlchemy| F[("MySQL Database")]
     G["Relational Schema Design"] --> F
+    G --> C
     F --> H["SQL Analysis"]
 ```
 
@@ -65,45 +71,85 @@ flowchart LR
 
 [Official PATH Ridership Reports](https://www.panynj.gov/path/en/about/stats.html)
 
+
 ## Data Structure
 
 The extraction pipeline produces three validated and structured datasets.
 
 ### Ridership
 
-Granularity is one record per station per reporting month.
+&emsp; Granularity: One record per station per reporting month.
 
-Contains monthly ridership totals, average daily ridership, and total and average ridership across weekdays, Saturdays, Sundays and holidays.
+&emsp; Contains monthly ridership totals, average daily ridership, and total and average ridership across weekdays, Saturdays, Sundays, and holidays.
 
 ### Calendar
 
-Granularity is one record per reporting month.
+&emsp; Granularity: One record per reporting month.
 
-Contains the number of weekdays, Saturdays, Sundays and holidays within each reporting period.
+&emsp; Contains the number of weekdays, Saturdays, Sundays, and holidays within each reporting period.
 
 ### Stations
 
-Granularity is one record per unique station.
+&emsp; Granularity: One record per unique station.
 
-Contains standardized station names and their corresponding states.
-
+&emsp; Contains standardized station names and their corresponding states.
 
 ## Data Validation
 
-Automated validation checks are performed before annual datasets are consolidated.
+Each annual report undergoes a series of automated validation checks before historical consolidation. These checks ensure structural consistency, referential integrity, and numerical accuracy across extracted datasets. Any failed validation raises an exception and halts the pipeline to prevent invalid records from entering the database.
 
-| Validation | Description |
-|---|---|
-| Completeness | Detects missing values and unexpected reporting month counts |
-| Uniqueness | Identifies duplicate station-month combinations |
-| Station coverage | Checks for 13 unique stations per reporting month |
-| Numerical validity | Detects negative ridership values |
-| Referential integrity | Checks station membership and state consistency |
-| Calendar consistency | Verifies day-type counts against actual calendar days |
-| Monthly reconciliation | Compares monthly ridership against cumulative day-type totals |
-| Average reconciliation | Recalculates published averages with rounding tolerance |
-| Zero-denominator handling | Validates records where a day type has zero occurrences |
-| YTD reconciliation | Compares cumulative monthly ridership against published year-to-date totals |
+```mermaid
+flowchart TD
+    A["Extracted DataFrames"] --> B["Structure Validation"]
+    A --> C["Data Integrity"]
+    A --> D["Calendar Validation"]
+
+    B --> E["Cross-Table Validation"]
+    C --> E
+    D --> E
+
+    E --> F["Arithmetic & YTD Reconciliation"]
+    F --> G{"All Checks Passed?"}
+
+    G -->|Yes| H["Historical Consolidation"]
+    G -->|No| I["Raise Error"]
+```
+
+## Schema Design
+```mermaid
+erDiagram
+    STATIONS ||--o{ RIDERSHIP : "records"
+    CALENDAR ||--o{ RIDERSHIP : "covers"
+
+    STATIONS {
+        INT station_id PK
+        VARCHAR station UK
+        CHAR state
+    }
+
+    CALENDAR {
+        DATE report_month PK
+        TINYINT weekdays
+        TINYINT saturdays
+        TINYINT sundays
+        TINYINT holidays
+    }
+
+    RIDERSHIP {
+        DATE report_month PK, FK
+        INT station_id PK, FK
+        INT monthly_total
+        INT avg_weekday
+        INT avg_sat
+        INT avg_sun
+        INT avg_holiday
+        INT avg_daily
+        INT total_weekday
+        INT total_sat
+        INT total_sun
+        INT total_holiday
+    }
+```
 
 
 ## Technology Stack
