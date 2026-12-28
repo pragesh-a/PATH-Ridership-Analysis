@@ -59,17 +59,15 @@ PATH_ANALYSIS/
 ## Report Pipeline
 
 ```mermaid
-flowchart TD
-    A[Historical PDF Reports] --> B[Data Extraction]
-    B --> C[Cleaning and Standardization]
-    C --> D[Data Validation]
-    D --> E[Historical Data Consolidation]
-    E --> F[Processed Datasets]
-    F -.-> G[(MySQL Database)]
-    G -.-> H[SQL Analysis]
+flowchart LR
+    A["PANYNJ Reports<br/>2019–2026<(Raw PDFs)>"] --> B["Data Extraction & Cleaning<br/>(Three dataframes)"]
+    B --> C["Data Validation"]
+    C --> D["Historical Data Consolidation]
+    D --> |Export| E["Processed CSVs"]
+    D --> |SQLAlchemy| F[("MySQL Database")]
+    G["Relational Schema Design"] --> F
+    F --> H["SQL Analysis"]
 ```
-
-Dotted connections represent planned development.
 
 
 ## Data Validation
@@ -121,8 +119,8 @@ Contains standardized station names and their corresponding states.
 | pdfplumber | PDF data extraction |
 | pandas | Data transformation, consolidation and validation |
 | pathlib | Dynamic file discovery and path management |
-| MySQL | Relational data storage and SQL analysis (planned) |
-| SQLAlchemy | Python-to-MySQL integration (planned) |
+| MySQL | Relational data storage and SQL analysis |
+| SQLAlchemy | Python-to-MySQL integration |
 
 
 ## Data Source
@@ -132,6 +130,7 @@ The datasets were extracted, cleaned, standardized, and validated from publicly 
 Source: https://www.panynj.gov/path/en/about/stats.html
 
 The [Hudson County Complete Streets PATH project](https://github.com/hudcostreets/path) served as an initial reference for exploring publicly available PATH ridership data.
+
 
 This is an independent analytical project and is not affiliated with or endorsed by PANYNJ.
 
