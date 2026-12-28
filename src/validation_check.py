@@ -1,6 +1,8 @@
 def validate_ridership(ridership_df):
-    # if ridership_df.shape[0]!= 143 and ridership_df.shape[1]!=13:   # validating overall shape is not good idea 
-    #     raise ValueError('Invalid data lengths')                      due to the unconfirmed inclusion of all reporting months plus no harcoding row numbers
+    # if ridership_df.shape[0]!= 143 and ridership_df.shape[1]!=13:   
+    #     raise ValueError('Invalid data lengths')                      
+    # validating overall shape is not good idea  due to the
+    # unconfirmed inclusion of all reporting months plus no harcoding row numbers
     
     # checking missing values
     missing = ridership_df.isna().sum().sum()

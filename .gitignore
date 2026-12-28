@@ -1,1 +1,8 @@
 data/raw
+.env
+.venv/
+__pycache__/
+test.ipynb
+.ipynb_checkpoints/
+.DS_Store
+

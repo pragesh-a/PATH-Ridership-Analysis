@@ -1,5 +1,6 @@
 from extraction import extract_year
 from validation_check import (validate_ridership, validate_calendar, validate_station,validate_raw_averages,validate_ytd_records)
+from database import get_engine, load_data
 from pathlib import Path
 import pandas as pd
 
@@ -26,11 +27,22 @@ def main():
     master_calendar=pd.concat(final_calendar,ignore_index=True)
     master_stations=station_df
     
+    # Final validation after consolidation
     validate_station(master_ridership,master_stations)
     print('\n')
-    print(master_ridership)
-    print(master_calendar)
-    print(master_stations)
+    
+    # Storing processed data
+    ROOT= Path(__file__).resolve().parent.parent
+    PROCESSED = ROOT / 'data' / 'processed'
+    PROCESSED.mkdir(parents=True,exist_ok=True)
+    master_ridership.to_csv(PROCESSED / 'ridership.csv', index=False)
+    master_calendar.to_csv(PROCESSED / 'calendar.csv', index=False)
+    master_stations.to_csv(PROCESSED / 'station.csv', index=False)
+    
+    # Loading the values into mysql tables
+    engine=get_engine()
+    load_data(engine, master_stations,master_calendar,master_ridership)
+    print('SUCCESS! ALL THREE TABLES LOADED INTO MYSQL')
     
 if __name__=='__main__':
     main()

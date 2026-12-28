@@ -58,7 +58,7 @@ def extract_month(page,ytd=False):
 
     # granularity to stations per month
     df.insert(0,'report_month',report_month)
-    df.insert(1, 'State', df['Stations'].map(stations_state))
+    df.insert(2, 'State', df['Stations'].map(stations_state))
 
     stations=pd.DataFrame.from_dict(stations_state, orient='index',columns=['state'])
     stations=stations.rename_axis('station').reset_index()
