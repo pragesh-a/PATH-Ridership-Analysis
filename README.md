@@ -2,10 +2,8 @@
 
 An end-to-end transportation analytics project examining historical ridership patterns across the Port Authority Trans-Hudson (PATH) rail network using Python, pandas and MySQL.
 
-The primary objective is to understand how passenger demand has evolved since 2019, particularly across stations, weekdays, weekends and holidays.
 
-
-## Research Questions
+## Findings
 
 The analytical phase will investigate the following questions:
 
@@ -14,21 +12,6 @@ The analytical phase will investigate the following questions:
 3. Has weekend ridership recovered faster than weekday ridership?
 4. Which stations contribute most to systemwide ridership growth?
 5. How does calendar normalization affect the interpretation of monthly ridership changes?
-
-
-## Dataset
-
-| Attribute | Description |
-|---|---|
-| Source | Port Authority of New York and New Jersey (PANYNJ) |
-| Reporting period | January 2019 – November 2026 |
-| Annual reports | 8 |
-| Reporting months | 95 |
-| Stations | 13 |
-| Station-month records | 1,235 |
-| Geographic coverage | New York and New Jersey |
-
-[Official PATH Ridership Reports](https://www.panynj.gov/path/en/about/stats.html)
 
 
 ## Project Structure
@@ -56,37 +39,31 @@ PATH_ANALYSIS/
 ```
 
 
-## Report Pipeline
+## Pipeline
 
 ```mermaid
 flowchart LR
-    A["PANYNJ Reports<br/>2019–2026<(Raw PDFs)>"] --> B["Data Extraction & Cleaning<br/>(Three dataframes)"]
-    B --> C["Data Validation"]
-    C --> D["Historical Data Consolidation]
-    D --> |Export| E["Processed CSVs"]
-    D --> |SQLAlchemy| F[("MySQL Database")]
+    A["PANYNJ Reports (2019–2026)"] --> B["Data Extraction & Cleaning"]
+    B -->|Three DataFrames| C["Data Validation"]
+    C --> D["Historical Data Consolidation"]
+    D -->|Export| E["Processed CSVs"]
+    D -->|SQLAlchemy| F[("MySQL Database")]
     G["Relational Schema Design"] --> F
     F --> H["SQL Analysis"]
 ```
 
+## Dataset
 
-## Data Validation
-
-Automated validation checks are performed before annual datasets are consolidated.
-
-| Validation | Description |
+| Attribute | Description |
 |---|---|
-| Completeness | Detects missing values and unexpected reporting month counts |
-| Uniqueness | Identifies duplicate station-month combinations |
-| Station coverage | Checks for 13 unique stations per reporting month |
-| Numerical validity | Detects negative ridership values |
-| Referential integrity | Checks station membership and state consistency |
-| Calendar consistency | Verifies day-type counts against actual calendar days |
-| Monthly reconciliation | Compares monthly ridership against cumulative day-type totals |
-| Average reconciliation | Recalculates published averages with rounding tolerance |
-| Zero-denominator handling | Validates records where a day type has zero occurrences |
-| YTD reconciliation | Compares cumulative monthly ridership against published year-to-date totals |
+| Source | Port Authority of New York and New Jersey (PANYNJ) |
+| Reporting period | January 2019 – November 2026 |
+| Annual reports | 8 |
+| Reporting months | 95 |
+| Stations | 13 |
+| Station-month records | 1,235 |
 
+[Official PATH Ridership Reports](https://www.panynj.gov/path/en/about/stats.html)
 
 ## Data Structure
 
@@ -111,6 +88,24 @@ Granularity is one record per unique station.
 Contains standardized station names and their corresponding states.
 
 
+## Data Validation
+
+Automated validation checks are performed before annual datasets are consolidated.
+
+| Validation | Description |
+|---|---|
+| Completeness | Detects missing values and unexpected reporting month counts |
+| Uniqueness | Identifies duplicate station-month combinations |
+| Station coverage | Checks for 13 unique stations per reporting month |
+| Numerical validity | Detects negative ridership values |
+| Referential integrity | Checks station membership and state consistency |
+| Calendar consistency | Verifies day-type counts against actual calendar days |
+| Monthly reconciliation | Compares monthly ridership against cumulative day-type totals |
+| Average reconciliation | Recalculates published averages with rounding tolerance |
+| Zero-denominator handling | Validates records where a day type has zero occurrences |
+| YTD reconciliation | Compares cumulative monthly ridership against published year-to-date totals |
+
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -122,12 +117,7 @@ Contains standardized station names and their corresponding states.
 | MySQL | Relational data storage and SQL analysis |
 | SQLAlchemy | Python-to-MySQL integration |
 
-
-## Data Source
-
-The datasets were extracted, cleaned, standardized, and validated from publicly available PATH Monthly Ridership Reports published by the Port Authority of New York and New Jersey (PANYNJ).
-
-Source: https://www.panynj.gov/path/en/about/stats.html
+## References
 
 The [Hudson County Complete Streets PATH project](https://github.com/hudcostreets/path) served as an initial reference for exploring publicly available PATH ridership data.
 
