@@ -1,8 +1,8 @@
 # PATH Ridership Analytics
 
 An end-to-end transportation analytics project examining historical ridership patterns across the PATH rail network using Python, pandas and MySQL.
-
 <br>
+
 ## Findings
 
 - PATH recorded approximately 61.3 million rides in 2026, accounting for 80.91% of its 2019 levels. This number is approximately 14.47 million below the 2019 riderships.
@@ -82,7 +82,7 @@ flowchart LR
 | Station-month records | 1,235 |
 
 [Official PATH Ridership Reports](https://www.panynj.gov/path/en/about/stats.html)
-<br>
+<br><br>
 
 ## Data Structure
 
@@ -168,10 +168,13 @@ Note: Station informations were removed from ridership dataframe after merging t
 
 
 ## Analysis
-The 2019 pre-pandemic ridership data has been used as a baseline to uncover changes in PATH ridership throughout this project.
-<br>
-[View SQL Analysis](sql/analysis)
+The 2019 pre-pandemic ridership data has been used as a baseline to uncover changes in PATH ridership throughout this project. [View SQL Analysis](sql/analysis)
 
+## Further plans
+
+- GitHub Actions to automate data extraction, validation, and processing as new monthly ridership reports become available.
+- Charts to visualize annual ridership recovery, weekday and weekend recovery gaps, and station-level trends.
+- Automate chart generation and README updates to reflect the latest ridership data (Power BI).
 
 ## References
 
