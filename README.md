@@ -5,13 +5,22 @@ An end-to-end transportation analytics project examining historical ridership pa
 
 ## Findings
 
-The analytical phase will investigate the following questions:
+- PATH recorded approximately 61.3 million rides in 2026, accounting for 80.91% of its 2019 levels. This number is approximately 14.47 million below the 2019 riderships.
 
-1. How has PATH ridership recovered relative to pre-pandemic levels?
-2. Which stations are leading or lagging in ridership recovery?
-3. Has weekend ridership recovered faster than weekday ridership?
-4. Which stations contribute most to systemwide ridership growth?
-5. How does calendar normalization affect the interpretation of monthly ridership changes?
+- About half (50.46%) of the remaining ridership gap is concentrated at just three of the 13 stations — Newark (18.63%), 33rd Street(18.14%) and WTC (13.69%).
+
+- Weekend ridership exceeded pre-pandemic levels by 17.55%, while weekday ridership remained 24.03% below 2019 levels.
+
+- The widest gap between weekend and weekday recovery rates since 2019 was seen in 2026 with 41.58 %.
+
+- No station has fully recovered from the pandemic with Journal Square coming close at 99.86% recovery. Newark contributed the most to the overall ridership shortfall with 65.52% recovery rate. 
+
+- Despite ranking fourth in recovery rate, WTC still had the third most share in overall ridership shortfall.
+
+- Year-over-year ridership declined for three consecutive years fron 2023 to 2025 despite 2022 having the strongest recovery growth.
+
+*All comparisons cover January through November of each year
+to ensure consistent reporting periods.*
 
 
 ## Project Structure
@@ -35,8 +44,11 @@ PATH_ANALYSIS/
 │
 ├── sql/
 │   ├── schema.sql
-│   └── analysis.sql (planned)
-│
+│   └── analysis/  
+│       ├── yoy_recovery.sql
+|       ├── station_level_gaps.sql
+|       ├── days_recovery.sql
+|
 ├── .env (local)                     
 ├── .gitignore
 ├── requirements.txt
@@ -118,16 +130,16 @@ flowchart TD
 ## Schema Design
 ```mermaid
 erDiagram
-    STATIONS ||--o{ RIDERSHIP : "records"
-    CALENDAR ||--o{ RIDERSHIP : "covers"
+    stations ||--o{ ridership : "records"
+    calendar ||--o{ ridership : "covers"
 
-    STATIONS {
+    stations {
         INT station_id PK
         VARCHAR station UK
         CHAR state
     }
 
-    CALENDAR {
+    calendar {
         DATE report_month PK
         TINYINT weekdays
         TINYINT saturdays
@@ -135,7 +147,7 @@ erDiagram
         TINYINT holidays
     }
 
-    RIDERSHIP {
+    ridership {
         DATE report_month PK, FK
         INT station_id PK, FK
         INT monthly_total
@@ -150,18 +162,11 @@ erDiagram
         INT total_holiday
     }
 ```
+Note: Station informations were removed from ridership dataframe after merging their IDs with the retreived column from the 'stations' table
 
 
-## Technology Stack
+[View SQL Analysis](sql/analysis.sql)
 
-| Technology | Purpose |
-|---|---|
-| Python | Pipeline development and automation |
-| pdfplumber | PDF data extraction |
-| pandas | Data transformation, consolidation and validation |
-| pathlib | Dynamic file discovery and path management |
-| MySQL | Relational data storage and SQL analysis |
-| SQLAlchemy | Python-to-MySQL integration |
 
 ## References
 
